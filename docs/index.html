@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Helper — подсказки на собеседовании для macOS</title>
+<meta name="description" content="Приложение для меню-бара macOS: слушает интервью, находит вопрос интервьюера и показывает подсказку для ответа в плавающем окне. Свои API-ключи, без сервера.">
+<link rel="icon" type="image/png" href="assets/favicon-64.png">
+<link rel="apple-touch-icon" href="assets/icon-256.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fafafa; --surface:#fff; --recessed:#f2f2f2; --hover:#ebebeb;
+  --text:#171717; --text-2:#4d4d4d; --muted:#666666;
+  --blue:#0072f5; --focus:#0072f5; --bg-ring:#fff;
+  --border:0 0 0 1px rgba(0,0,0,.08);
+  --shadow-medium:0 0 0 1px rgba(0,0,0,.08),0 2px 2px rgba(0,0,0,.04),0 8px 8px -8px rgba(0,0,0,.04);
+  --shadow-modal:0 0 0 1px rgba(0,0,0,.08),0 1px 1px rgba(0,0,0,.02),0 8px 16px -4px rgba(0,0,0,.04),0 24px 32px -8px rgba(0,0,0,.06);
+  --header-line:0 1px 0 0 rgba(0,0,0,.1);
+  --ring:0 0 0 2px var(--bg-ring),0 0 0 4px var(--focus);
+  --green:#45a557; --orange:#ff990a;
+  --term-bg:#0a0a0a; --term-text:#ededed; --term-muted:#8f8f8f; --term-btn:#1f1f1f; --term-btn-hover:#2e2e2e;
+  --sans:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"Geist Mono",ui-monospace,SFMono-Regular,"Roboto Mono",monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0a0a0a; --surface:#111; --recessed:#1a1a1a; --hover:#1f1f1f;
+    --text:#ededed; --text-2:#a1a1a1; --muted:#8f8f8f;
+    --blue:#52aeff; --focus:#52aeff; --bg-ring:#0a0a0a;
+    --border:0 0 0 1px rgba(255,255,255,.1);
+    --shadow-medium:0 0 0 1px rgba(255,255,255,.1);
+    --shadow-modal:0 0 0 1px rgba(255,255,255,.1),0 24px 32px -8px rgba(0,0,0,.5);
+    --header-line:0 1px 0 0 rgba(255,255,255,.1);
+  }
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:80px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{background:var(--bg);color:var(--text);font:400 16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;font-feature-settings:"liga"}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+:focus-visible{outline:none;box-shadow:var(--ring);border-radius:6px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+
+/* header */
+header{position:sticky;top:0;z-index:10;height:64px;background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(12px);box-shadow:var(--header-line)}
+header .wrap{display:flex;align-items:center;height:64px;gap:32px}
+.logo{white-space:nowrap;display:flex;align-items:center;gap:10px;color:var(--text);font-weight:600;letter-spacing:-.28px}
+.logo:hover{text-decoration:none}
+.logo img{display:block;width:28px;height:28px;border-radius:7px}
+nav{display:flex;gap:4px;margin-left:auto}
+nav a{font-size:14px;color:var(--text-2);padding:6px 12px;border-radius:6px}
+nav a:hover{background:var(--hover);color:var(--text);text-decoration:none}
+@media(max-width:640px){nav a:not(.keep){display:none}header .wrap{gap:12px}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-radius:6px;font:400 14px var(--sans);cursor:pointer;border:0;text-decoration:none!important}
+.btn.primary{background:var(--text);color:var(--bg)}
+.btn.primary:hover{background:var(--text-2)}
+.btn.secondary{background:var(--surface);color:var(--text);box-shadow:var(--border)}
+.btn.secondary:hover{background:var(--hover)}
+
+/* hero */
+.hero{padding:96px 0 64px;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:12px;line-height:16px;color:var(--text-2);background:var(--surface);box-shadow:var(--border);padding:6px 12px;border-radius:9999px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green);display:inline-block}
+h1{font-size:48px;line-height:48px;font-weight:600;letter-spacing:-2.28px;max-width:760px;margin:24px auto 0}
+.lead{max-width:600px;margin:24px auto 0;color:var(--text-2);font-size:18px;line-height:28px}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:32px;flex-wrap:wrap}
+.meta{margin-top:16px;font-size:12px;line-height:16px;color:var(--muted)}
+@media(max-width:640px){h1{font-size:36px;line-height:38px;letter-spacing:-1.6px}.hero{padding:64px 0 48px}}
+
+.hero-icon{width:96px;height:96px;border-radius:22px;box-shadow:var(--shadow-medium);margin-bottom:24px}
+/* sections */
+section{padding:64px 0}
+.eyebrow{font-size:14px;line-height:20px;font-weight:500;letter-spacing:-.28px;color:var(--text-2)}
+h2{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-1.28px;margin-top:8px;max-width:640px}
+.sub{color:var(--text-2);max-width:600px;margin-top:12px}
+.grid{display:grid;gap:16px;margin-top:40px;grid-template-columns:repeat(3,1fr)}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}h2{font-size:28px;line-height:34px}}
+.card{background:var(--surface);border-radius:12px;box-shadow:var(--shadow-medium);padding:24px}
+.card h3{font-size:16px;line-height:24px;font-weight:500;letter-spacing:-.2px}
+.card p{margin-top:8px;font-size:14px;line-height:20px;color:var(--text-2)}
+.card code{font:500 12px var(--mono);background:var(--recessed);padding:2px 6px;border-radius:6px;color:var(--text)}
+
+/* macbook */
+.mb{container-type:inline-size}
+.mbs{display:grid;gap:64px}
+.mb-title{margin:0 auto 16px;max-width:1000px;font-size:14px;line-height:20px;color:var(--text-2)}
+.mb-title b{font-weight:500;color:var(--text)}
+.lid{background:#0b0b0c;border-radius:2.2cqw 2.2cqw 0 0;padding:1.1cqw 1.1cqw 1.4cqw;box-shadow:var(--shadow-modal);position:relative;max-width:1000px;margin:0 auto}
+.lid::before{content:"";position:absolute;top:.35cqw;left:50%;width:.7cqw;height:.7cqw;margin-left:-.35cqw;border-radius:50%;background:#1d1d20}
+.screen{position:relative;aspect-ratio:16/10;border-radius:.8cqw;overflow:hidden;background:#3a4a6b url(assets/wallpaper.jpg) center/cover;container-type:inline-size}
+.win{position:absolute;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.12),0 2cqw 4cqw -1cqw rgba(0,0,0,.35)}
+.win img{display:block;width:100%;height:auto}
+.win.setup{left:50%;transform:translateX(-50%);top:6%;width:46%;height:90%;border-radius:1.2cqw;background:#fff}
+.win.overlay{left:50%;transform:translateX(-50%);top:18%;width:52%;border-radius:1.6cqw}
+.base{max-width:1100px;margin:0 auto;height:1.6cqw;min-height:10px;background:#c9cacf;border-radius:0 0 2cqw 2cqw;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.1)}
+.base::before{content:"";position:absolute;top:0;left:50%;width:14%;height:55%;transform:translateX(-50%);background:#b3b4ba;border-radius:0 0 1cqw 1cqw}
+.mb-cap{margin:24px auto 0;max-width:640px;text-align:center;color:var(--text-2);font-size:14px;line-height:20px}
+/* steps */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr;gap:32px}}
+.steps{margin-top:32px;display:grid;gap:24px;list-style:none;padding:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px 1fr;gap:12px}
+.steps li::before{content:counter(s);width:24px;height:24px;border-radius:50%;background:var(--recessed);font-size:12px;line-height:24px;text-align:center;color:var(--text-2);margin-top:2px}
+.steps b{font-weight:500}
+.steps span{display:block;font-size:14px;line-height:20px;color:var(--text-2);margin-top:2px}
+
+/* terminal */
+.term{background:var(--term-bg);color:var(--term-text);border-radius:12px;box-shadow:var(--shadow-modal);overflow:hidden}
+.term .top{display:flex;align-items:center;gap:8px;padding:12px 16px;color:var(--term-muted);font:400 12px var(--mono)}
+.term .top .sp{flex:1}
+.term pre{padding:8px 16px 20px;font:500 13px/20px var(--mono);white-space:pre-wrap;word-break:break-all}
+.term .c{color:var(--term-muted)}
+.copy{font:400 12px var(--sans);color:var(--term-text);background:var(--term-btn);border:0;border-radius:6px;padding:4px 12px;min-height:32px;cursor:pointer}
+.copy:hover{background:var(--term-btn-hover)}
+@media(pointer:coarse){.copy{min-height:44px;padding:0 16px}nav a{min-height:44px;display:inline-flex;align-items:center}}
+.note{margin-top:16px;font-size:14px;line-height:20px;color:var(--text-2)}
+
+/* table */
+.table{background:var(--surface);border-radius:12px;box-shadow:var(--shadow-medium);margin-top:40px;overflow:hidden}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 24px;font-size:14px;line-height:20px}
+.row:nth-child(even){background:var(--bg)}
+.row span:last-child{color:var(--text-2)}
+kbd{font:500 12px var(--mono);background:var(--recessed);box-shadow:var(--border);padding:3px 8px;border-radius:6px;color:var(--text)}
+
+/* providers */
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.tag{font-size:12px;line-height:16px;padding:6px 12px;border-radius:9999px;background:var(--surface);box-shadow:var(--border);color:var(--text-2)}
+
+.warn{background:var(--surface);border-radius:12px;box-shadow:var(--shadow-medium);padding:24px;display:flex;gap:16px;margin-top:40px}
+.warn .dot{background:var(--orange);margin-top:7px;flex:none}
+.warn p{font-size:14px;line-height:22px;color:var(--text-2)}
+.warn b{font-weight:500;color:var(--text)}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.final{text-align:center}.final h2{margin-left:auto;margin-right:auto}
+footer{padding:40px 0;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+footer a{color:var(--text-2)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top"><img src="assets/icon-256.png" alt="" width="28" height="28">Interview Helper</a>
+    <nav>
+      <a class="keep" href="#install">Установка</a>
+      <a href="#features">Возможности</a>
+      <a href="#screens">Скриншоты</a>
+      <a href="#keys">Ключи</a>
+      <a href="#privacy">Приватность</a>
+      <a class="keep" href="https://github.com/livevasiliy/interview-helper">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="wrap">
+  <div class="hero">
+    <img class="hero-icon" src="assets/icon-512.png" alt="Иконка Interview Helper" width="96" height="96"><br><span class="pill"><span class="dot"></span>Для macOS 13+ · меню-бар · свои API-ключи</span>
+    <h1>Подсказка к ответу появляется, пока вопрос ещё звучит</h1>
+    <p class="lead">Interview Helper слушает интервью, распознаёт речь, находит вопрос интервьюера и стримит готовый ответ в плавающее окно. Без сервера и подписки: ключи хранятся в вашей Связке ключей.</p>
+    <div class="cta">
+      <a class="btn primary" href="#install">Установить</a>
+      <a class="btn secondary" href="https://github.com/livevasiliy/interview-helper/releases/latest">Скачать DMG</a>
+    </div>
+    <p class="meta">Бесплатно · открытый код · русский и английский интерфейс</p>
+
+  </div>
+
+  <section id="install">
+    <div class="two">
+      <div>
+        <div class="eyebrow">Установка</div>
+        <h2>Одна команда в Терминале</h2>
+        <p class="sub">Скрипт скачивает последний релиз, сверяет SHA-256, копирует приложение в <code style="font:500 13px var(--mono)">/Applications</code> и запускает его.</p>
+        <ol class="steps">
+          <li><div><b>Установите</b><span>Выполните команду справа. Нужна macOS 13 или новее.</span></div></li>
+          <li><div><b>Разрешите доступы</b><span>Микрофон и Запись экрана: чтобы слышать собеседника и делать скриншоты. Видео не записывается.</span></div></li>
+          <li><div><b>Добавьте ключи</b><span>Откройте Настройки (⌃⌥,), вставьте ключ ответов и ключ распознавания речи.</span></div></li>
+          <li><div><b>Начните сессию</b><span>Нажмите ⌃⌥Space. Подсказки появятся в плавающем окне.</span></div></li>
+        </ol>
+      </div>
+      <div>
+        <div class="term">
+          <div class="top"><span>Terminal</span><span class="sp"></span><button class="copy" id="copy" type="button" aria-label="Копировать команду установки"><span id="copy-label">Копировать</span></button><span class="sr" id="copy-status" role="status" aria-live="polite"></span></div>
+          <pre id="cmd"><span class="c"># последняя версия</span>
+curl -fsSL https://raw.githubusercontent.com/livevasiliy/interview-helper/main/scripts/install.sh | bash
+
+<span class="c"># конкретная версия</span>
+curl -fsSL https://raw.githubusercontent.com/livevasiliy/interview-helper/main/scripts/install.sh | VERSION=v0.5.0 bash</pre>
+        </div>
+        <p class="note">Приложение подписано сертификатом разработчика, но <b style="font-weight:500;color:var(--text)">не нотаризовано</b>. Установка через <code style="font:500 12px var(--mono)">curl</code> не ставит карантин, а DMG из браузера нужно открыть правым кликом → «Открыть». Скрипт можно <a href="https://github.com/livevasiliy/interview-helper/blob/main/scripts/install.sh">прочитать заранее</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="eyebrow">Возможности</div>
+    <h2>Всё, что нужно на звонке, и ничего лишнего</h2>
+    <div class="grid">
+      <div class="card"><h3>Слышит обе стороны</h3><p>Звук собеседника через ScreenCaptureKit и ваш микрофон (по желанию) обрабатываются отдельными потоками. Подсказки строятся только по вопросам интервьюера.</p></div>
+      <div class="card"><h3>Находит вопрос сам</h3><p>Знак вопроса срабатывает сразу. Фразы вроде «расскажите…», «what is…» определяются по паузе 0,7 с. Новый вопрос отменяет устаревший ответ.</p></div>
+      <div class="card"><h3>Ответ стримится</h3><p>Первые слова видны, пока модель ещё пишет. С учётом резюме, роли, языка и последних реплик диалога.</p></div>
+      <div class="card"><h3>Анализ экрана</h3><p><kbd>⌃⌥S</kbd> снимает экран и разбирает задачу по live coding: краткий подход и готовый код в моноширинном блоке.</p></div>
+      <div class="card"><h3>Ручной вопрос</h3><p>Поле ввода в оверлее. Окно не забирает фокус, поэтому печать в приложении интервью не ломается.</p></div>
+      <div class="card"><h3>Отказоустойчивость</h3><p>Если модель недоступна, приложение пробует запасные модели и проверяет ключи ещё до сохранения.</p></div>
+      <div class="card"><h3>Любой провайдер</h3><p>Gemini, Groq, OpenRouter, Ollama, OpenAI и Anthropic для ответов; Deepgram, Groq Whisper и OpenAI для речи.</p></div>
+      <div class="card"><h3>Два языка</h3><p>Интерфейс на русском и английском, язык интервью выбирается отдельно: распознавание и ответ на нём.</p></div>
+      <div class="card"><h3>Нативное окно</h3><p>Плавающая панель с изменяемым размером, Liquid Glass на macOS 26+. Автообновления по вашему подтверждению.</p></div>
+    </div>
+  </section>
+
+  <section id="screens">
+    <div class="eyebrow">Скриншоты</div>
+    <h2>Так выглядит приложение</h2>
+    <p class="sub">Реальные окна приложения на рабочем столе macOS.</p>
+    <div class="mbs" style="margin-top:40px">
+      <div>
+        <p class="mb-title"><b>Окно подсказки.</b> Вопрос интервьюера, готовый ответ, ручной ввод и горячие клавиши.</p>
+        <div class="mb" role="img" aria-label="Mac с плавающим окном подсказки: вопрос о транзакциях и ответ">
+          <div class="lid"><div class="screen">
+            <div class="win overlay"><img src="assets/app-overlay.png" alt="" width="800" loading="lazy"></div>
+          </div></div>
+          <div class="base"></div>
+        </div>
+      </div>
+      <div>
+        <p class="mb-title"><b>Первый запуск.</b> Разрешения, провайдер ответов и распознавания речи, ключи в Связке ключей.</p>
+        <div class="mb" role="img" aria-label="Mac с окном подготовки: разрешения, провайдеры и API-ключи">
+          <div class="lid"><div class="screen">
+            <div class="win setup"><img src="assets/app-setup.png" alt="" width="800" loading="lazy"></div>
+          </div></div>
+          <div class="base"></div>
+        </div>
+      </div>
+    </div>
+    <p class="mb-cap">Интерфейс на русском. В Настройках его можно переключить на английский.</p>
+  </section>
+
+  <section id="keys">
+    <div class="eyebrow">Ключи и модели</div>
+    <h2>Свои ключи: платите провайдеру, а не нам</h2>
+    <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+      <div class="card"><h3>Подсказки</h3><p>Бесплатный старт на Gemini. Ollama работает локально.</p>
+        <div class="tags"><span class="tag">Google Gemini</span><span class="tag">Groq</span><span class="tag">OpenRouter</span><span class="tag">Ollama</span><span class="tag">OpenAI</span><span class="tag">Anthropic</span></div></div>
+      <div class="card"><h3>Распознавание речи</h3><p>Deepgram даёт $200 при регистрации. Groq Whisper — бесплатный тариф.</p>
+        <div class="tags"><span class="tag">Deepgram</span><span class="tag">Groq Whisper</span><span class="tag">OpenAI</span></div></div>
+    </div>
+  </section>
+
+  <section id="hotkeys">
+    <div class="eyebrow">Горячие клавиши</div>
+    <h2>Руки остаются на клавиатуре интервью</h2>
+    <div class="table">
+      <div class="row"><span><kbd>⌃⌥Space</kbd></span><span>начать / остановить прослушивание</span></div>
+      <div class="row"><span><kbd>⌃⌥↩</kbd></span><span>ответить сейчас</span></div>
+      <div class="row"><span><kbd>⌃⌥S</kbd></span><span>проанализировать экран</span></div>
+      <div class="row"><span><kbd>⌃⌥O</kbd></span><span>показать / скрыть окно</span></div>
+      <div class="row"><span><kbd>⌃⌥,</kbd></span><span>настройки</span></div>
+    </div>
+  </section>
+
+  <section id="privacy">
+    <div class="eyebrow">Приватность и правила</div>
+    <h2>Честно о том, куда уходят данные</h2>
+    <p class="sub">Звук отправляется выбранному сервису распознавания. Вопросы, история и текст «О себе» — выбранному провайдеру подсказок. Бесплатные тарифы могут использовать данные для обучения; Ollama работает локально. Ключи лежат только в Связке ключей, транскрипты не логируются.</p>
+    <div class="warn"><span class="dot"></span><p><b>Важно.</b> Использование ИИ-помощи на собеседовании может нарушать правила интервьюера или работодателя. Приложение не заявляет о невидимости и не гарантирует скрытие от демонстрации экрана. Решение и ответственность за использование остаются за вами.</p></div>
+  </section>
+
+  <section class="final">
+    <div class="eyebrow">Готовы попробовать?</div>
+    <h2>Установка занимает меньше минуты</h2>
+    <div class="cta">
+      <a class="btn primary" href="#install">Установить</a>
+      <a class="btn secondary" href="https://github.com/livevasiliy/interview-helper">Исходный код</a>
+    </div>
+  </section>
+</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Interview Helper · macOS 13+</span>
+    <span><a href="https://github.com/livevasiliy/interview-helper/blob/main/CHANGELOG.md">Журнал изменений</a> · <a href="https://github.com/livevasiliy/interview-helper/releases">Релизы</a></span>
+  </div>
+</footer>
+
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var label = document.getElementById('copy-label');
+  var status = document.getElementById('copy-status');
+  var text = 'curl -fsSL https://raw.githubusercontent.com/livevasiliy/interview-helper/main/scripts/install.sh | bash';
+  function done(ok) {
+    label.textContent = ok ? 'Скопировано' : 'Не удалось';
+    status.textContent = ok ? 'Команда установки скопирована' : 'Не удалось скопировать';
+    setTimeout(function () { label.textContent = 'Копировать'; status.textContent = ''; }, 1800);
+  }
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject())
+    .then(function () { done(true); }, function () { done(false); });
+});
+</script>
+</body>
+</html>
