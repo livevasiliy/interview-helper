@@ -103,6 +103,7 @@ h2{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-1.28px;margin
 .base::before{content:"";position:absolute;top:0;left:50%;width:14%;height:55%;transform:translateX(-50%);background:#b3b4ba;border-radius:0 0 1cqw 1cqw}
 .mb-cap{margin:24px auto 0;max-width:640px;text-align:center;color:var(--text-2);font-size:14px;line-height:20px}
 /* steps */
+.two>*{min-width:0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
 @media(max-width:900px){.two{grid-template-columns:1fr;gap:32px}}
 .steps{margin-top:32px;display:grid;gap:24px;list-style:none;padding:0;counter-reset:s}
@@ -140,6 +141,22 @@ kbd{font:500 12px var(--mono);background:var(--recessed);box-shadow:var(--border
 
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .final{text-align:center}.final h2{margin-left:auto;margin-right:auto}
+.keys-grid{grid-template-columns:1fr!important}
+.term pre{overflow-x:auto;word-break:normal}
+@media(max-width:600px){
+  .wrap{padding:0 16px}
+  .term pre{white-space:pre;font-size:12px}
+  .win.setup{top:5%;width:46%;height:90%}
+  .win.overlay{top:10%;width:62%}
+  .row{flex-direction:column;align-items:flex-start;gap:6px;padding:14px 16px}
+  .card{padding:20px}
+  .warn{padding:20px;flex-direction:column;gap:8px}
+  .warn .dot{margin-top:0}
+  .cta .btn{flex:1 1 100%;justify-content:center}
+  .hero-icon{width:80px;height:80px;border-radius:18px}
+  h2{font-size:26px;line-height:32px;letter-spacing:-1px}
+  section{padding:48px 0}
+}
 footer{padding:40px 0;color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a{color:var(--text-2)}
@@ -247,7 +264,7 @@ curl -fsSL https://raw.githubusercontent.com/livevasiliy/interview-helper/main/s
   <section id="keys">
     <div class="eyebrow">Ключи и модели</div>
     <h2>Свои ключи: платите провайдеру, а не нам</h2>
-    <div class="grid" style="grid-template-columns:repeat(2,1fr)">
+    <div class="grid keys-grid">
       <div class="card"><h3>Подсказки</h3><p>Бесплатный старт на Gemini. Ollama работает локально.</p>
         <div class="tags"><span class="tag">Google Gemini</span><span class="tag">Groq</span><span class="tag">OpenRouter</span><span class="tag">Ollama</span><span class="tag">OpenAI</span><span class="tag">Anthropic</span></div></div>
       <div class="card"><h3>Распознавание речи</h3><p>Deepgram даёт $200 при регистрации. Groq Whisper — бесплатный тариф.</p>
