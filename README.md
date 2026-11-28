@@ -1,4 +1,21 @@
-# Interview Helper
+<p align="center">
+  <img src="docs/assets/icon-512.png" alt="Interview Helper" width="128" height="128">
+</p>
+
+<h1 align="center">Interview Helper</h1>
+
+<p align="center">
+  Подсказки для ответов на собеседовании в меню-баре macOS.<br>
+  <a href="https://livevasiliy.github.io/interview-helper/">Сайт</a> ·
+  <a href="https://github.com/livevasiliy/interview-helper/releases/latest">Скачать</a> ·
+  <a href="CHANGELOG.md">Журнал изменений</a>
+</p>
+
+<p align="center">
+  <img src="docs/assets/app-overlay.png" alt="Окно подсказки: вопрос интервьюера и предложенный ответ" width="420">
+  &nbsp;
+  <img src="docs/assets/app-setup.png" alt="Окно подготовки: разрешения, провайдеры и ключи" width="260">
+</p>
 
 Приложение для macOS (меню-бар): слушает интервью, распознаёт речь, находит вопрос интервьюера и показывает подсказку для ответа в плавающем окне. Умеет анализировать экран (например, задачу для live coding) и отвечать на вопросы, введённые вручную.
 
