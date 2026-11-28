@@ -7,6 +7,7 @@
 <p align="center">
   Подсказки для ответов на собеседовании в меню-баре macOS.<br>
   <a href="https://livevasiliy.github.io/interview-helper/">Сайт</a> ·
+  <a href="https://livevasiliy.github.io/interview-helper/en/">Site (EN)</a> ·
   <a href="https://github.com/livevasiliy/interview-helper/releases/latest">Скачать</a> ·
   <a href="CHANGELOG.md">Журнал изменений</a>
 </p>
